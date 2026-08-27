@@ -1,6 +1,7 @@
 /**
- * Pi-only model catalog, presets, labels, account-pool selection and fallback routing.
- * Native and provider/model ids are normalized to pi/<provider>/<model> at dispatch.
+ * Model catalog, presets, labels, account-pool selection and fallback routing.
+ * Native and provider/model ids are normalized to pi/<provider>/<model> at
+ * dispatch, except `codewhale/…` which routes to the Codewhale Runtime.
  */
 
 import { existsSync, readFileSync } from "fs";
@@ -24,7 +25,7 @@ import { resolveWorkspaceModelPreset } from "./workspace-model-presets";
 // "claude" and "codex" are LEGACY provider tags: the CLI-era engines and the
 // removed direct-SDK engines stored them on sessions (and readers still key
 // engine-id slots on them), but routing never produces them anymore.
-export type Provider = "claude" | "codex" | "pi";
+export type Provider = "claude" | "codex" | "pi" | "codewhale";
 
 /** Every engine id that can lead a model id, as a routing prefix — including
  *  the removed direct engines' claude/ and codex/, which legacy stored ids
@@ -32,11 +33,11 @@ export type Provider = "claude" | "codex" | "pi";
  *  single place the id grammar's engine axis is spelled out, so an engine
  *  prefix can't silently lose efforts, preset lookup, tiering or account-pool
  *  detection. */
-const ENGINE_PREFIX_RE = /^(?:pi|claude|codex)\//;
+const ENGINE_PREFIX_RE = /^(?:pi|claude|codex|codewhale)\//;
 
 /** `<engine>/<upstream vendor>/…` — captures the vendor segment of a routed
  *  id, whichever engine carries it. */
-const ENGINE_UPSTREAM_RE = /^(?:pi|claude|codex)\/([^/]+)\//;
+const ENGINE_UPSTREAM_RE = /^(?:pi|claude|codex|codewhale)\/([^/]+)\//;
 
 export interface ModelInfo {
   id: string;
@@ -142,6 +143,13 @@ export const KNOWN_MODELS: ModelInfo[] = [
   { id: "gpt-5.4", provider: "codex", label: "GPT-5.4 (Codex)", aliases: ["gpt5.4"] },
   { id: "gpt-5.4-mini", provider: "codex", label: "GPT-5.4 mini (Codex)", aliases: ["mini"] },
   { id: "gpt-5.3-codex-spark", provider: "codex", label: "GPT-5.3 Codex Spark", aliases: ["spark"] },
+  {
+    id: "codewhale/runtime",
+    provider: "codewhale",
+    label: "Codewhale Runtime",
+    aliases: ["codewhale"],
+    description: "Local Codewhale agent (same Runtime as the TUI)",
+  },
 ];
 
 // ── The Dial ──────────────────────────────────────────────────────────────
@@ -512,9 +520,9 @@ export function directModelLabel(id: string): string {
   return `${engine} · ${piModelLabel(id)}`;
 }
 
-/** Models selectable for new turns. Every advertised id routes to Pi. */
+/** Models selectable for new turns. */
 export function selectableModels(): { id: string; label: string }[] {
-  const list = KNOWN_MODELS.filter((m) => m.provider === "pi");
+  const list = KNOWN_MODELS.filter((m) => m.provider === "pi" || m.provider === "codewhale");
   return list.map((m) => ({ id: m.id, label: m.label }));
 }
 
@@ -891,14 +899,25 @@ export function modelEngineKey(model?: string | null): string {
 }
 
 export function modelSupportsSteer(_model?: string | null): boolean {
+  const id = (_model || "").trim().toLowerCase();
+  if (id === "codewhale" || id.startsWith("codewhale/")) return false;
   return true;
 }
 
 export function routeModel(
   model: string | null | undefined,
   _opts?: { interactive?: boolean }
-): { engine: "pi"; model: string } {
+): { engine: "pi" | "codewhale"; model: string } {
   const requested = (model || "").trim();
+  if (
+    requested === "codewhale" ||
+    requested.toLowerCase().startsWith("codewhale/")
+  ) {
+    return {
+      engine: "codewhale",
+      model: requested === "codewhale" ? "codewhale/runtime" : requested,
+    };
+  }
   return { engine: "pi", model: toPiModel(requested) || toPiModel(getDefaultModel())! };
 }
 

@@ -230,7 +230,7 @@ export interface UnifiedSession {
   piSessionId?: string;
   /** Provider whose engine last drove a run — lets the next run detect an
    *  in-place cross-provider switch and bridge context. */
-  lastEngineProvider?: "claude" | "codex" | "pi";
+  lastEngineProvider?: "claude" | "codex" | "pi" | "codewhale";
   /** Model that last actually drove a run. Anthropic and OpenAI models both
    *  report provider "pi", so provider alone can't detect a family
    *  switch (which lands on another server as a fresh engine session and
@@ -577,7 +577,7 @@ export interface NativeSessionFile {
   /** Provider whose engine last actually drove a run in this session. Lets the
    *  next run detect an in-place cross-provider switch (Claude↔Codex) and hand
    *  the incoming engine a transcript bridge so context carries over. */
-  lastEngineProvider?: "claude" | "codex" | "pi";
+  lastEngineProvider?: "claude" | "codex" | "pi" | "codewhale";
   lastEngineModel?: string; // model that last drove a run (family-switch detection)
   modelHistory?: Array<{ model: string; from?: string; at: string; by?: string }>;
   usage?: SessionUsage; // cumulative token/cost accounting for this session's runs

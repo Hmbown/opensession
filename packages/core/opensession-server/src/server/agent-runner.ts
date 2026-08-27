@@ -1,8 +1,9 @@
 /**
  * Agent runner dispatcher: one entry point for every model turn.
- * All production turns run on Pi. The dispatcher owns the fallback walk,
- * transcript handoffs, cancellation and restart recovery around Pi's shared
- * StreamEvent contract.
+ * Production turns run on Pi, except `codewhale/…` models which run on the
+ * local Codewhale Runtime. The dispatcher owns the fallback walk, transcript
+ * handoffs, cancellation and restart recovery around the shared StreamEvent
+ * contract.
  */
 
 import {
@@ -44,6 +45,7 @@ import {
   cancelPiRun,
   activePiRunCount,
 } from "./pi-runner";
+import { runCodewhale } from "./codewhale-runner";
 import {
   providerFor,
   nextFallbackModel,
@@ -373,6 +375,10 @@ async function* runOnModel(
     return;
   }
   const route = routeModel(requested, { interactive: isInteractiveRun(opts) });
+  if (route.engine === "codewhale") {
+    yield* runCodewhale(opts, route.model);
+    return;
+  }
   yield* runPi(opts, route.model);
 }
 

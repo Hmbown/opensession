@@ -6,10 +6,10 @@
 Which engine runs a turn, what turns it on, and where each model lands.
 The routing table below is computed by calling `routeModel()`
 (`packages/core/opensession-server/src/server/models.ts`) in the generator's
-hermetic clean state. Pi is the only production engine, so routing is unconditional.
+hermetic clean state. Pi is the default engine; `codewhale/…` ids route to the Codewhale Runtime.
 
-`routeModel()` sends every accepted model and preset to Pi.
-Native ids and provider/model paths normalize to `pi/<provider>/<model>`.
+`routeModel()` sends most models to Pi (`pi/<provider>/<model>`).
+`codewhale` / `codewhale/runtime` dispatch to the local Codewhale Runtime API.
 
 ## Adapters
 
@@ -20,6 +20,14 @@ Native ids and provider/model paths normalize to `pi/<provider>/<model>`.
 - **Gate** `enabled` in `piConfigPath()` (normally `~/.opensession/pi.json`; an existing legacy `~/.opensession-pi.json` is still honored). A missing config disables Pi, while first-run onboarding creates it enabled.
 - **Mid-turn steer** yes
 - **Note** In-process engine. `pi/anthropic/*` turns reach the Claude Agent SDK through the native in-process provider by default (`anthropicTransport`, `"bridge"` for the loopback rollback).
+
+### codewhale · `codewhale`
+
+- **Adapter** `packages/core/opensession-server/src/server/codewhale-runner.ts`
+- **Model ids** `codewhale/runtime`
+- **Gate** `CODEWHALE_RUNTIME_URL` and `CODEWHALE_RUNTIME_TOKEN`. The local Codewhale Runtime (`codewhale web`) must be running with that same token.
+- **Mid-turn steer** no
+- **Note** Out-of-process engine. Turns are Codewhale Runtime API threads — the same agent as the TUI. Mid-turn steer is not wired yet.
 
 ### fake (tests only) · `fake`
 
@@ -50,6 +58,7 @@ engine and dispatch id `routeModel()` returns for it.
 | `gpt-5.4` | GPT-5.4 (Codex) | pi | `pi/openai/gpt-5.6-sol` |
 | `gpt-5.4-mini` | GPT-5.4 mini (Codex) | pi | `pi/openai/gpt-5.6-luna` |
 | `gpt-5.3-codex-spark` | GPT-5.3 Codex Spark | pi | `pi/openai/gpt-5.6-luna` |
+| `codewhale/runtime` | Codewhale Runtime | codewhale | `codewhale/runtime` |
 | `dial/ultra` | Dial · Ultra | pi | `pi/anthropic/claude-fable-5` |
 | `dial/high` | Dial · High | pi | `pi/openai/gpt-5.6-sol` |
 | `dial/medium` | Dial · Medium | pi | `pi/openai/gpt-5.6-sol` |
@@ -58,7 +67,7 @@ engine and dispatch id `routeModel()` returns for it.
 | `orchestrator/fable` | Orchestrator · Fable 5 | pi | `pi/anthropic/claude-fable-5` |
 | `orchestrator/sol` | Orchestrator · Sol | pi | `pi/openai/gpt-5.6-sol` |
 
-Every accepted id resolves to Pi before dispatch.
+Most accepted ids resolve to Pi. `codewhale/runtime` resolves to the Codewhale engine.
 
 | Example id | Routes to |
 | --- | --- |

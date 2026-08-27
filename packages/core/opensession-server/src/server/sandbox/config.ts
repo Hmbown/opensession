@@ -751,7 +751,7 @@ export interface SandboxModelFamily {
   id: string;
   /** Human name for warnings. */
   label: string;
-  match: { provider: "claude" | "codex" | "pi" };
+  match: { provider: "claude" | "codex" | "pi" | "codewhale" };
   sandboxable: boolean;
   hint?: string;
 }
