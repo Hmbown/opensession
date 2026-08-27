@@ -61,6 +61,7 @@ export const BRANDS: Record<string, { bg: string; fg?: string }> = {
   claude: { bg: "#d97757" },
   codex: { bg: "#000000" },
   pi: { bg: "#000000" },
+  codewhale: { bg: "#020711", fg: "#6aaef2" },
 };
 
 /** Pretty display names for the handful that don't title-case cleanly. */

@@ -124,7 +124,7 @@ export function getTranscriptPath(
 export function getEngineTranscriptPath(
   worktreeDir: string,
   engineSessionId: string,
-  provider: "claude" | "codex" | "pi"
+  provider: "claude" | "codex" | "pi" | "codewhale"
 ): string | null {
   if (provider === "codex") {
     return findCodexRollout(engineSessionId)?.path || null;
@@ -148,7 +148,7 @@ export function getEngineTranscriptPath(
 export function readEngineTranscript(
   worktreeDir: string,
   engineSessionId: string,
-  provider: "claude" | "codex" | "pi"
+  provider: "claude" | "codex" | "pi" | "codewhale"
 ): TranscriptEntry[] {
   if (provider === "pi") return engineStoreTranscript(engineSessionId);
   const path = getEngineTranscriptPath(worktreeDir, engineSessionId, provider);
@@ -162,7 +162,7 @@ export function readEngineTranscript(
 export async function readEngineTranscriptAsync(
   worktreeDir: string,
   engineSessionId: string,
-  provider: "claude" | "codex" | "pi"
+  provider: "claude" | "codex" | "pi" | "codewhale"
 ): Promise<TranscriptEntry[]> {
   if (provider === "pi") return engineStoreTranscriptAsync(engineSessionId);
   const path = getEngineTranscriptPath(worktreeDir, engineSessionId, provider);
@@ -178,7 +178,7 @@ export async function readEngineTranscriptAsync(
 export async function readEngineHandoffTranscriptAsync(
   worktreeDir: string,
   engineSessionId: string,
-  provider: "claude" | "codex" | "pi"
+  provider: "claude" | "codex" | "pi" | "codewhale"
 ): Promise<TranscriptEntry[]> {
   if (provider === "pi") return engineStoreHandoffTranscriptAsync(engineSessionId);
   const path = getEngineTranscriptPath(worktreeDir, engineSessionId, provider);
@@ -489,7 +489,7 @@ export async function trailingUserTexts(session: {
 }
 
 export function engineSessionPatch(
-  provider: "claude" | "codex" | "pi",
+  provider: "claude" | "codex" | "pi" | "codewhale",
   engineSessionId: string,
 ): Partial<NativeSessionFile> {
   if (provider === "codex") return { codexThreadId: engineSessionId || undefined };
@@ -503,7 +503,7 @@ export function engineSessionIdFor(
     codexThreadId?: string | null;
     piSessionId?: string | null;
   },
-  provider: "claude" | "codex" | "pi",
+  provider: "claude" | "codex" | "pi" | "codewhale",
 ): string | undefined {
   if (provider === "codex") return session.codexThreadId || undefined;
   if (provider === "pi") return session.piSessionId || session.claudeSessionId || undefined;

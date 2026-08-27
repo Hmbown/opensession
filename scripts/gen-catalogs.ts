@@ -256,6 +256,15 @@ export const ENGINE_NOTES: Record<
   string,
   { title: string; adapter: string; prefix: string; gate: string; note: string }
 > = {
+  codewhale: {
+    title: "codewhale",
+    adapter: "packages/core/opensession-server/src/server/codewhale-runner.ts",
+    prefix: "`codewhale/runtime`",
+    gate: "`CODEWHALE_RUNTIME_URL` and `CODEWHALE_RUNTIME_TOKEN`. The local Codewhale Runtime (`codewhale web`) must be running with that same token.",
+    note:
+      "Out-of-process engine. Turns are Codewhale Runtime API threads — the same agent as the TUI. " +
+      "Mid-turn steer is not wired yet.",
+  },
   pi: {
     title: "pi",
     adapter: "packages/core/opensession-server/src/server/pi-runner.ts",
@@ -280,7 +289,7 @@ export const ENGINE_NOTES: Record<
 
 async function renderEngines(): Promise<string> {
   const models = await import(`${REPO_ROOT}/packages/core/opensession-server/src/server/models.ts`);
-  const ENGINE_IDS = ["pi"] as const;
+  const ENGINE_IDS = ["pi", "codewhale"] as const;
   // Read the ids from the engine registry so a new one cannot be missed, but
   // lead with the default engine rather than the union's alphabetical order.
   const lead = ["pi"];
@@ -297,10 +306,10 @@ async function renderEngines(): Promise<string> {
         "Which engine runs a turn, what turns it on, and where each model lands.",
         "The routing table below is computed by calling `routeModel()`",
         "(`packages/core/opensession-server/src/server/models.ts`) in the generator's",
-        "hermetic clean state. Pi is the only production engine, so routing is unconditional.",
+        "hermetic clean state. Pi is the default engine; `codewhale/…` ids route to the Codewhale Runtime.",
         "",
-        "`routeModel()` sends every accepted model and preset to Pi.",
-        "Native ids and provider/model paths normalize to `pi/<provider>/<model>`.",
+        "`routeModel()` sends most models to Pi (`pi/<provider>/<model>`).",
+        "`codewhale` / `codewhale/runtime` dispatch to the local Codewhale Runtime API.",
       ].join("\n"),
     ),
   ];
@@ -339,7 +348,7 @@ async function renderEngines(): Promise<string> {
   }
   out.push(
     "",
-    "Every accepted id resolves to Pi before dispatch.",
+    "Most accepted ids resolve to Pi. `codewhale/runtime` resolves to the Codewhale engine.",
     "",
     "| Example id | Routes to |",
     "| --- | --- |",
@@ -360,6 +369,7 @@ function steerLabel(models: any, id: string): string {
   if (id === "fake") return "n/a";
   const probe: Record<string, string> = {
     pi: "pi/anthropic/claude-opus-5",
+    codewhale: "codewhale/runtime",
   };
   return models.modelSupportsSteer(probe[id]) ? "yes" : "no";
 }

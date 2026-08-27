@@ -5,6 +5,7 @@ import { accountProviderForModel } from "./models";
 import { configuredInteractiveDefaultModel } from "./model-catalog";
 import { modelProviders } from "./model-providers";
 import { piConfigPath, piEngineEnabled } from "./pi-config";
+import { codewhaleRuntimeConfigured } from "./codewhale-runner";
 import { homeDir } from "./paths";
 
 function engineConfigLabel(): string {
@@ -15,6 +16,7 @@ function engineConfigLabel(): string {
 
 export interface EngineStatus {
   piEnabled: boolean;
+  codewhaleRuntime: boolean;
   claudeAccounts: number;
   codexAccounts: number;
   defaultModel: string;
@@ -27,6 +29,7 @@ export interface EngineStatus {
 
 export function engineStatus(): EngineStatus {
   const enabled = piEngineEnabled();
+  const codewhaleRuntime = codewhaleRuntimeConfigured();
   const claudePool = listAccountsPublic();
   const codexPool = listCodexAccountsPublic();
   const claudeAccounts = claudePool.length;
@@ -41,6 +44,7 @@ export function engineStatus(): EngineStatus {
   const provider = accountProviderForModel(defaultModel);
   const base = {
     piEnabled: enabled,
+    codewhaleRuntime,
     claudeAccounts,
     codexAccounts,
     defaultModel,

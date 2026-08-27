@@ -71,6 +71,17 @@ describe("Pi-only model routing", () => {
     });
   });
 
+  test("routes codewhale models to the Codewhale Runtime engine", () => {
+    expect(routeModel("codewhale")).toEqual({
+      engine: "codewhale",
+      model: "codewhale/runtime",
+    });
+    expect(routeModel("codewhale/runtime")).toEqual({
+      engine: "codewhale",
+      model: "codewhale/runtime",
+    });
+  });
+
   test("resolves provider paths and Pi ids", () => {
     expect(resolveModel("pi/anthropic/claude-opus-5")?.provider).toBe("pi");
     expect(resolveModel("wafer/glm-5.2")?.id).toBe("pi/wafer/glm-5.2");
